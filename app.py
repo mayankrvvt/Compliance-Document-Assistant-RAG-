@@ -13,7 +13,15 @@ st.set_page_config(page_title="Compliance Document Assistant", layout="wide")
 st.title("📄 Compliance Document Assistant (RAG)")
 st.caption("Upload a financial filing and ask questions — answers are cited or refused, never fabricated.")
 
-os.environ["HF_TOKEN"] = st.secrets.get("HF_TOKEN", os.environ.get("HF_TOKEN", ""))
+try:
+    hf_token = st.secrets.get("HF_TOKEN", os.environ.get("HF_TOKEN", ""))
+except st.errors.StreamlitSecretNotFoundError:
+    hf_token = os.environ.get("HF_TOKEN", "")
+
+if hf_token:
+    os.environ["HF_TOKEN"] = hf_token
+else:
+    st.info("Set HF_TOKEN in the environment or Streamlit secrets to enable document Q&A.")
 
 uploaded_file = st.file_uploader("Upload a PDF (10-K, annual report, compliance policy)", type="pdf")
 
